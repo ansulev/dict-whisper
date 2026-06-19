@@ -1,0 +1,17 @@
+# --- Private / personal (not for public repo) ---
+# dict_rewrite.sh: brand-aware variant with company persona context
+# *.md below: internal instructions / audit / machine-specific notes
+dict_rewrite.sh
+CLAUDE.md
+GEMINI.md
+MODES.md
+PROJECT_REVIEW.md
+WORKSTATION_P1_G7.md
+
+# --- AI-agent state (per-machine) ---
+.claude/
+.gemini/
+
+# --- Runtime / temp ---
+/tmp/
+*.wav
