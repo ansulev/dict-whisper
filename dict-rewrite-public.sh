@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================
-# dict_rewrite_public.sh - Voice dictation + LLM rewrite (generic, no brand)
+# dict-rewrite-public.sh - Voice dictation + LLM rewrite (generic, no brand)
 # ============================================================
 # Requires: whisper.cpp, llama-server, alsa-utils, xclip/wl-clipboard,
 #           libnotify, jq, curl, perl
 #
 # Usage:
-#   dict_rewrite_public [mode] [lang]
+#   dict-rewrite-public [mode] [lang]
 #
 # Modes:
 #   copy      - Generic publishable copy (default)
@@ -21,7 +21,7 @@
 # Languages: es (default), en, auto
 #
 # Override LLM model:
-#   LLM_URL=http://localhost:8009/completion dict_rewrite_public
+#   LLM_URL=http://localhost:8009/completion dict-rewrite-public
 # ============================================================
 
 set -euo pipefail

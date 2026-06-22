@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# dict_whisper.sh — Local voice dictation with whisper.cpp
+# dict-whisper.sh — Local voice dictation with whisper.cpp
 # Usage:
-#   dict_whisper [en|es|auto]    # default: en
+#   dict-whisper [en|es|auto]    # default: en
 #
 # Terminal: unlimited recording → Ctrl+C to stop → clipboard
 # Shortcut: records up to MAX_SECS → clipboard

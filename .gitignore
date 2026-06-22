@@ -1,7 +1,7 @@
 # --- Private / personal (not for public repo) ---
-# dict_rewrite.sh: brand-aware variant with company persona context
+# dict-rewrite.sh: brand-aware variant with company persona context
 # *.md below: internal instructions / audit / machine-specific notes
-dict_rewrite.sh
+dict-rewrite.sh
 CLAUDE.md
 GEMINI.md
 MODES.md

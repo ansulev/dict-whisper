@@ -27,10 +27,10 @@ Cloud dictation (and most "AI notetakers") send your microphone to someone else'
 
 | Command | Purpose |
 |---|---|
-| `dict_whisper` | Raw transcription — faithful to what you said |
-| `dict_rewrite_public` | Dictate + local-LLM polish — 8 rewrite styles, no brand context |
+| `dict-whisper` | Raw transcription — faithful to what you said |
+| `dict-rewrite-public` | Dictate + local-LLM polish — 8 rewrite styles, no brand context |
 
-> A brand-aware variant (with company persona injection) is trivial to build — copy `dict_rewrite_public.sh` and prepend your own context block to the prompt builder.
+> A brand-aware variant (with company persona injection) is trivial to build — copy `dict-rewrite-public.sh` and prepend your own context block to the prompt builder.
 
 ---
 
@@ -52,13 +52,14 @@ sudo wget -P /usr/share/whisper.cpp/models \
 git clone https://github.com/ansulev/dict-whisper.git
 cd dict-whisper
 mkdir -p ~/.local/bin
-for s in dict_whisper dict_rewrite_public; do
+for s in dict-whisper dict-rewrite-public; do
   install -m 755 "$s.sh" ~/.local/bin/"$s"
 done
+# optional shorter command: ln -sf ~/.local/bin/dict-whisper ~/.local/bin/dictw
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 
 # 4. Speak
-dict_whisper en
+dict-whisper en
 ```
 
 **Debian/Ubuntu:** `sudo apt install alsa-utils xclip libnotify-bin jq` (build whisper.cpp with Vulkan — see below).
@@ -66,12 +67,12 @@ dict_whisper en
 
 ---
 
-## `dict_whisper` — raw dictation
+## `dict-whisper` — raw dictation
 
 Raw transcription, no LLM. What you say is what you get (with Whisper punctuation).
 
 ```bash
-dict_whisper [auto|es|en]    # default: auto-detect
+dict-whisper [en|es|auto]    # default: en (raw dictation to Claude/terminal)
 ```
 
 - **Terminal mode:** speak as long as you want, press **Ctrl+C** to stop. Transcribes and copies to clipboard.
@@ -79,12 +80,12 @@ dict_whisper [auto|es|en]    # default: auto-detect
 
 ---
 
-## `dict_rewrite_public` — dictate + local-LLM rewrite
+## `dict-rewrite-public` — dictate + local-LLM rewrite
 
 Dictate, then a local `llama-server` cleans it up into the style you ask for. Removes filler, false starts and `[BLANK_AUDIO]` artifacts.
 
 ```bash
-dict_rewrite_public [mode] [lang]    # default: copy es
+dict-rewrite-public [mode] [lang]    # default: copy es
 ```
 
 | Mode | Output |
@@ -99,9 +100,9 @@ dict_rewrite_public [mode] [lang]    # default: copy es
 | `general` | Grammar/punctuation fix only, no rewrite |
 
 ```bash
-dict_rewrite_public email en
-dict_rewrite_public meeting es
-LLM_URL=http://localhost:8009/completion dict_rewrite_public linkedin es
+dict-rewrite-public email en
+dict-rewrite-public meeting es
+LLM_URL=http://localhost:8009/completion dict-rewrite-public linkedin es
 ```
 
 ### LLM setup (llama.cpp)
@@ -123,26 +124,26 @@ curl http://localhost:8008/health
 
 | Shortcut | Command | Action |
 |---|---|---|
-| `Alt+V` | `dict_whisper es` | Start raw dictation (ES) |
-| `Alt+B` | `dict_whisper en` | Start raw dictation (EN) |
+| `Alt+V` | `dict-whisper es` | Start raw dictation (ES) |
+| `Alt+B` | `dict-whisper en` | Start raw dictation (EN) |
 | `Alt+Shift+V` | `pkill arecord` | Stop any active recording |
-| `Alt+G` | `dict_rewrite_public copy es` | Dictate → clean copy |
-| `Alt+E` | `dict_rewrite_public email en` | Dictate → email |
+| `Alt+G` | `dict-rewrite-public copy es` | Dictate → clean copy |
+| `Alt+E` | `dict-rewrite-public email en` | Dictate → email |
 
 ### LabWC — `~/.config/labwc/rc.xml`
 
 ```xml
-<keybind key="A-v"><action name="Execute"><command>dict_whisper es</command></action></keybind>
+<keybind key="A-v"><action name="Execute"><command>dict-whisper es</command></action></keybind>
 <keybind key="A-S-v"><action name="Execute"><command>pkill arecord</command></action></keybind>
-<keybind key="A-g"><action name="Execute"><command>dict_rewrite_public copy es</command></action></keybind>
+<keybind key="A-g"><action name="Execute"><command>dict-rewrite-public copy es</command></action></keybind>
 ```
 
 ### Sway — `~/.config/sway/config`
 
 ```bash
-bindsym --release Alt+v       exec dict_whisper es
+bindsym --release Alt+v       exec dict-whisper es
 bindsym --release Alt+Shift+v exec pkill arecord
-bindsym --release Alt+g       exec dict_rewrite_public copy es
+bindsym --release Alt+g       exec dict-rewrite-public copy es
 ```
 
 > Scripts auto-detect `XDG_SESSION_TYPE` and use `wl-copy` (Wayland) or `xclip` (X11). No config needed when switching.
@@ -188,12 +189,12 @@ sudo cp build/bin/whisper-cli /usr/local/bin/
 
 | Symptom | Fix |
 |---|---|
-| Empty clipboard | Run `dict_whisper en` in a terminal; check `command -v whisper-cli` |
+| Empty clipboard | Run `dict-whisper en` in a terminal; check `command -v whisper-cli` |
 | No notification on shortcut | `sudo pacman -S libnotify xfce4-notifyd && systemctl --user enable --now xfce4-notifyd` |
 | LLM not reachable | `llama-server -m model.gguf --port 8008 &` then `curl http://localhost:8008/health` |
 | No Vulkan device | `sudo pacman -S mesa vulkan-intel vulkan-tools && vulkaninfo --summary && reboot` |
 
-Syntax-check a script: `bash -n dict_rewrite_public.sh && echo OK`
+Syntax-check a script: `bash -n dict-rewrite-public.sh && echo OK`
 
 > **Note:** whitespace trimming uses `sed`, never `xargs` — `xargs` aborts on unbalanced apostrophes in transcripts (`unmatched single quote`). If you fork, keep it that way.
 
