@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # dict_whisper.sh — Local voice dictation with whisper.cpp
 # Usage:
-#   dict_whisper [auto|es|en]
+#   dict_whisper [en|es|auto]    # default: en
 #
 # Terminal: unlimited recording → Ctrl+C to stop → clipboard
 # Shortcut: records up to MAX_SECS → clipboard
@@ -10,9 +10,9 @@
 set -euo pipefail
 
 # --- DEPENDENCY CHECK ---
-if ! command -v whisper-cli >/dev/null 2>&1; then
-  echo "ERROR: Required dependency 'whisper-cli' is missing." >&2
-  notify-send -a "Whisper Dictate" "Dependency Error" "Required tool 'whisper-cli' is not installed." 2>/dev/null || true
+if ! command -v whisper-cli >/dev/null 2>&1 || ! command -v perl >/dev/null 2>&1; then
+  echo "ERROR: Required dependencies ('whisper-cli' and 'perl') are missing." >&2
+  notify-send -a "Whisper Dictate" "Dependency Error" "Required tools ('whisper-cli' and/or 'perl') are not installed." 2>/dev/null || true
   exit 1
 fi
 
@@ -66,7 +66,8 @@ if [[ -t 2 ]]; then
   COLOR_GRAY="\e[90m"
 fi
 
-WHISPER_LANG="${1:-auto}"
+# English-first (raw dictation to Claude/terminal). Pass es / auto to override.
+WHISPER_LANG="${1:-en}"
 # MODEL="${WHISPER_MODEL:-/usr/share/whisper.cpp/models/ggml-small-q8_0.bin}"
 MODEL="${WHISPER_MODEL:-/usr/share/whisper.cpp/models/ggml-base-q8_0.bin}"
 AUDIO=$(mktemp /tmp/whisper_dictate.XXXXXX)
@@ -177,10 +178,14 @@ if [ ! -s "$AUDIO" ] || [ "$(wc -c < "$AUDIO" 2>/dev/null || echo 0)" -le 44 ]; 
 fi
 
 echo -e "${COLOR_CYAN}⏳ Transcribing ($WHISPER_LANG)...${COLOR_RESET}" >&2
-OUTPUT=$(whisper-cli -m "$MODEL" -l "$WHISPER_LANG" -nt -f "$AUDIO" 2>/dev/null)
+# -mc 0: no carried text context (whisper.cpp anti-repeat-loop fix)
+# -sns : suppress non-speech tokens ([BLANK_AUDIO], [cough], ...)
+OUTPUT=$(whisper-cli -m "$MODEL" -l "$WHISPER_LANG" -nt -mc 0 -sns -f "$AUDIO" 2>/dev/null)
 
+# Join lines, collapse consecutive duplicate words (offline stutter cleanup), trim.
 TEXT=$(printf '%s\n' "$OUTPUT" \
   | tr '\n' ' ' \
+  | perl -pe '1 while s/\b(\w+)(\s+\1\b)+/$1/gi' \
   | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
 if [[ -z "$TEXT" ]]; then

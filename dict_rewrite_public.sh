@@ -363,7 +363,7 @@ fi
 
 # --- TRANSCRIBE ---
 echo -e "${COLOR_CYAN}⏳ Transcribing ($WHISPER_LANG)...${COLOR_RESET}" >&2
-RAW=$(whisper-cli -m "$MODEL_WHISPER" -l "$WHISPER_LANG" -nt -f "$AUDIO" 2>/dev/null \
+RAW=$(whisper-cli -m "$MODEL_WHISPER" -l "$WHISPER_LANG" -nt -mc 0 -sns -f "$AUDIO" 2>/dev/null \
   | tr '\n' ' ' \
   | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
@@ -427,7 +427,7 @@ REFINED_RAW=$(curl -sf "$LLM_URL" \
   | jq -r '.content // empty')
 
 if [[ "$STRIP_THINK" -eq 1 ]]; then
-  REFINED=$(echo "$REFINED_RAW" | perl -0777 -pe 's/<(think|thought)>.*?<\/\1>\s*//gs; s/^\s+|\s+$//g')
+  REFINED=$(echo "$REFINED_RAW" | perl -0777 -pe 's/<(think|thought)>.*?(?:<\/\1>|\z)\s*//gs; s/^\s+|\s+$//g')
 else
   REFINED=$(echo "$REFINED_RAW" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 fi
