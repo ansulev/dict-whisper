@@ -7,7 +7,7 @@ Press a shortcut → speak → paste anywhere. Optionally pipe it through a **lo
 Built on [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (Vulkan-accelerated) + [llama.cpp](https://github.com/ggml-org/llama.cpp). No data ever leaves your computer.
 
 > Part of a local-first AI workflow: I use this every day alongside **Claude Code** and self-hosted models to dictate prompts, commit messages, emails and notes — without shipping my voice or text to anyone's cloud.
-> — [Angel Sulev](https://ansulev.com), [ANSULEV Group](https://ansulev.com) · [PROTISEC](https://protisec.com)
+> — [Angel Sulev](https://ansulev.com), [Ansulev Lab](https://ansulev.com) · [PROTISEC](https://protisec.com)
 
 ---
 
@@ -217,6 +217,6 @@ MIT — fork freely. See [LICENSE](LICENSE).
 
 ---
 
-Built by [**Angel Sulev**](https://ansulev.com) — [ANSULEV Group](https://ansulev.com).
+Built by [**Angel Sulev**](https://ansulev.com) — [Ansulev Lab](https://ansulev.com).
 Local-first AI, cybersecurity & automation: [**PROTISEC**](https://protisec.com) · privacy-respecting by design.
 If this saved you from yet another cloud subscription, a ⭐ helps.
