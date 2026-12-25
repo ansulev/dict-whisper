@@ -15,3 +15,8 @@ WORKSTATION_P1_G7.md
 # --- Runtime / temp ---
 /tmp/
 *.wav
+
+# Internal session notes, not for the public repo
+AGENTS.md
+HANDOFF.md
+BACKLOG.md
